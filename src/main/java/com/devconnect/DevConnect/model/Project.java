@@ -5,46 +5,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Project {
-    private Long id;
-    private String title;
+
+    private Long projectId;
+    private String projectTitle;
     private String description;
     private List<String> skills;
-    private String gitHubURL;
-    private String liveURL;
-    private String status;
-    private Long developerId;
+    private Long ownerId;
+    private String githubUrl;
+    private List<Long> members;
     private LocalDateTime createdAt;
 
     public Project() {
         this.createdAt = LocalDateTime.now();
         this.skills = new ArrayList<>();
+        this.members = new ArrayList<>();
     }
 
-    public Project(String title, String description, List<String> skills, String gitHubURL, String liveURL, String status, Long developerId) {
-        this.title = title;
+    public Project(String projectTitle, String description, List<String> skills, Long ownerId, String githubUrl, List<Long> members) {
+        this.projectTitle = projectTitle;
         this.description = description;
         this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
-        this.gitHubURL = gitHubURL;
-        this.liveURL = liveURL;
-        this.status = status;
-        this.developerId = developerId;
+        this.ownerId = ownerId;
+        this.githubUrl = githubUrl;
+        this.members = members != null ? new ArrayList<>(members) : new ArrayList<>();
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
+    public Long getProjectId() {
+        return projectId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
     }
 
-    public String getTitle() {
-        return title;
+    public String getProjectTitle() {
+        return projectTitle;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setProjectTitle(String projectTitle) {
+        this.projectTitle = projectTitle;
     }
 
     public String getDescription() {
@@ -63,55 +63,28 @@ public class Project {
         this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
     }
 
-    public void addSkill(String skill) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-        if (skill != null && !skill.isBlank()) {
-            this.skills.add(skill);
-        }
+    public Long getOwnerId() {
+        return ownerId;
     }
 
-    public void addSkills(List<String> skills) {
-        if (skills == null) {
-            return;
-        }
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-        this.skills.addAll(skills);
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
     }
 
-    public String getGitHubURL() {
-        return gitHubURL;
+    public String getGithubUrl() {
+        return githubUrl;
     }
 
-    public void setGitHubURL(String gitHubURL) {
-        this.gitHubURL = gitHubURL;
+    public void setGithubUrl(String githubUrl) {
+        this.githubUrl = githubUrl;
     }
 
-    public String getLiveURL() {
-        return liveURL;
+    public List<Long> getMembers() {
+        return members;
     }
 
-    public void setLiveURL(String liveURL) {
-        this.liveURL = liveURL;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public Long getDeveloperId() {
-        return developerId;
-    }
-
-    public void setDeveloperId(Long developerId) {
-        this.developerId = developerId;
+    public void setMembers(List<Long> members) {
+        this.members = members != null ? new ArrayList<>(members) : new ArrayList<>();
     }
 
     public LocalDateTime getCreatedAt() {

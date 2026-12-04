@@ -2,9 +2,9 @@ package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,10 +14,6 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
-    // ─── In-Memory Storage ────────────────────────────────────────
-    // ConcurrentHashMap is thread-safe — safe for concurrent requests
-    // AtomicLong is thread-safe for ID generation
-    // WARNING: All data is lost when the server restarts!
     private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
     private final AtomicLong counter = new AtomicLong(1);
 
@@ -28,58 +24,75 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer getDeveloperById(Long developerId) {
-        if (!developerStore.containsKey(developerId)) {
-            return new Developer();
+        if (developerId == null) {
+            return null;
         }
-
         return developerStore.get(developerId);
-
     }
 
     @Override
     public List<Developer> getDevelopersBySkill(String skill) {
-
         List<Developer> developersWithSkill = new ArrayList<>();
-
-        for(Developer developer : developerStore.values()) {
-            if(developer.getSkills().contains(skill)) {
-                developersWithSkill.add(developer);
+        if (skill == null || skill.isBlank()) {
+            return developersWithSkill;
+        }
+        for (Developer developer : developerStore.values()) {
+            if (developer.getSkills() != null) {
+                for (String devSkill : developer.getSkills()) {
+                    if (devSkill != null && devSkill.equalsIgnoreCase(skill)) {
+                        developersWithSkill.add(developer);
+                        break;
+                    }
+                }
             }
         }
         return developersWithSkill;
-
     }
 
     @Override
     public Developer createDeveloper(Developer newDeveloper) {
-
-        if (getDeveloperByEmail(newDeveloper.getEmail()) != null ||
-        getDeveloperByPhone(newDeveloper.getPhoneNumber()) != null) {
+        if (newDeveloper == null) {
+            return null;
+        }
+        if ((newDeveloper.getEmail() != null && getDeveloperByEmail(newDeveloper.getEmail()) != null)
+                || (newDeveloper.getPhoneNumber() != null && getDeveloperByPhone(newDeveloper.getPhoneNumber()) != null)) {
             return null;
         }
 
         newDeveloper.setId(counter.getAndIncrement());
-        if(newDeveloper.getId() > 3) {
-            newDeveloper.addSkill("React");
-            newDeveloper.addSkill("Java");
+        if (newDeveloper.getCreatedAt() == null) {
+            newDeveloper.setCreatedAt(LocalDateTime.now());
         }
-        newDeveloper.addSkill("JavaScript");
-        newDeveloper.addSkill("Python");
-        newDeveloper.addSkill("Numpy");
+        if (newDeveloper.getSkills() == null) {
+            newDeveloper.setSkills(new ArrayList<>());
+        }
         developerStore.put(newDeveloper.getId(), newDeveloper);
-
-
         return newDeveloper;
     }
 
     @Override
     public Developer getDeveloperByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        for (Developer developer : developerStore.values()) {
+            if (developer.getEmail() != null && developer.getEmail().equalsIgnoreCase(email)) {
+                return developer;
+            }
+        }
         return null;
     }
 
     @Override
     public Developer getDeveloperByPhone(String phoneNo) {
+        if (phoneNo == null || phoneNo.isBlank()) {
+            return null;
+        }
+        for (Developer developer : developerStore.values()) {
+            if (developer.getPhoneNumber() != null && developer.getPhoneNumber().equals(phoneNo)) {
+                return developer;
+            }
+        }
         return null;
     }
-
 }

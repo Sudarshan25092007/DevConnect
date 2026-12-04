@@ -17,6 +17,7 @@ public class Developer {
 
     public Developer() {
         this.createdAt = LocalDateTime.now();
+        this.skills = new ArrayList<>();
     }
 
     public Developer(String name, String email, String phoneNumber) {
@@ -38,6 +39,7 @@ public class Developer {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -45,6 +47,7 @@ public class Developer {
     public String getEmail() {
         return email;
     }
+
     public void setEmail(String email) {
         this.email = email;
     }
@@ -52,36 +55,68 @@ public class Developer {
     public String getPhoneNumber() {
         return phoneNumber;
     }
+
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
     public String getBio() {
         return bio;
     }
+
     public void setBio(String bio) {
         this.bio = bio;
     }
+
     public List<String> getSkills() {
         return skills;
     }
-//    public void setSkills(List<String> skills) {
-//        this.skills = skills;
-//    }
+
+    public void setSkills(List<String> skills) {
+        this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
+    }
 
     public void addSkills(List<String> skills) {
-        if(this.skills == null) {
+        if (skills == null) {
+            return;
+        }
+        if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
         this.skills.addAll(skills);
     }
 
     public void addSkill(String skill) {
-        if(this.skills == null) {
+        if (skill == null || skill.isBlank()) {
+            return;
+        }
+        if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
+    public String getLinkedInURL() {
+        return linkedInURL;
+    }
 
+    public void setLinkedInURL(String linkedInURL) {
+        this.linkedInURL = linkedInURL;
+    }
+
+    public String getGitHubURL() {
+        return gitHubURL;
+    }
+
+    public void setGitHubURL(String gitHubURL) {
+        this.gitHubURL = gitHubURL;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }
