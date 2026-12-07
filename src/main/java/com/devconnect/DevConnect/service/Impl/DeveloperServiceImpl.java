@@ -59,14 +59,17 @@ public class DeveloperServiceImpl implements DeveloperService {
             return null;
         }
 
-        newDeveloper.setId(counter.getAndIncrement());
+        newDeveloper.setDeveloperId(counter.getAndIncrement());
         if (newDeveloper.getCreatedAt() == null) {
             newDeveloper.setCreatedAt(LocalDateTime.now());
+        }
+        if (newDeveloper.getUpdatedAt() == null) {
+            newDeveloper.setUpdatedAt(LocalDateTime.now());
         }
         if (newDeveloper.getSkills() == null) {
             newDeveloper.setSkills(new ArrayList<>());
         }
-        developerStore.put(newDeveloper.getId(), newDeveloper);
+        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
         return newDeveloper;
     }
 

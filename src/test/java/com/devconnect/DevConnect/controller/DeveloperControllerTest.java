@@ -49,7 +49,7 @@ class DeveloperControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(developerJson))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.developerId").value(1))
                 .andExpect(jsonPath("$.name").value("Darshan Patil"))
                 .andExpect(jsonPath("$.skills[2]").value("PostgreSQL"))
                 .andExpect(jsonPath("$.gitHubURL").value("https://github.com/Sudarshan25092007"));
