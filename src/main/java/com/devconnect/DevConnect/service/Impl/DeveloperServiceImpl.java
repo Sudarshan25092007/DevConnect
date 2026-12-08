@@ -1,52 +1,41 @@
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong counter = new AtomicLong(1);
+    private final DeveloperRepository developerRepository;
 
-    @Override
-    public List<Developer> getAllDevelopers() {
-        return new ArrayList<>(developerStore.values());
+    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+        this.developerRepository = developerRepository;
     }
 
     @Override
-    public Developer getDeveloperById(Long developerId) {
+    public List<Developer> getAllDevelopers() {
+        return developerRepository.findAll();
+    }
+
+    @Override
+    public Optional<Developer> getDeveloperById(Long developerId) {
         if (developerId == null) {
-            return null;
+            return Optional.empty();
         }
-        return developerStore.get(developerId);
+        return developerRepository.findById(developerId);
     }
 
     @Override
     public List<Developer> getDevelopersBySkill(String skill) {
-        List<Developer> developersWithSkill = new ArrayList<>();
         if (skill == null || skill.isBlank()) {
-            return developersWithSkill;
+            return List.of();
         }
-        for (Developer developer : developerStore.values()) {
-            if (developer.getSkills() != null) {
-                for (String devSkill : developer.getSkills()) {
-                    if (devSkill != null && devSkill.equalsIgnoreCase(skill)) {
-                        developersWithSkill.add(developer);
-                        break;
-                    }
-                }
-            }
-        }
-        return developersWithSkill;
+        return developerRepository.getDeveloperBySkill(skill);
     }
 
     @Override
@@ -54,48 +43,17 @@ public class DeveloperServiceImpl implements DeveloperService {
         if (newDeveloper == null) {
             return null;
         }
-        if ((newDeveloper.getEmail() != null && getDeveloperByEmail(newDeveloper.getEmail()) != null)
-                || (newDeveloper.getPhoneNumber() != null && getDeveloperByPhone(newDeveloper.getPhoneNumber()) != null)) {
+        if (developerRepository.existsByEmailOrPhoneNumber(newDeveloper.getEmail(),
+                newDeveloper.getPhoneNumber())) {
             return null;
         }
 
-        newDeveloper.setDeveloperId(counter.getAndIncrement());
-        if (newDeveloper.getCreatedAt() == null) {
-            newDeveloper.setCreatedAt(LocalDateTime.now());
-        }
-        if (newDeveloper.getUpdatedAt() == null) {
-            newDeveloper.setUpdatedAt(LocalDateTime.now());
-        }
-        if (newDeveloper.getSkills() == null) {
-            newDeveloper.setSkills(new ArrayList<>());
-        }
-        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
-        return newDeveloper;
-    }
+        newDeveloper.addSkill("React");
+        newDeveloper.addSkill("Java");
+        newDeveloper.addSkill("JavaScript");
+        newDeveloper.addSkill("Python");
+        newDeveloper.addSkill("Numpy");
 
-    @Override
-    public Developer getDeveloperByEmail(String email) {
-        if (email == null || email.isBlank()) {
-            return null;
-        }
-        for (Developer developer : developerStore.values()) {
-            if (developer.getEmail() != null && developer.getEmail().equalsIgnoreCase(email)) {
-                return developer;
-            }
-        }
-        return null;
-    }
-
-    @Override
-    public Developer getDeveloperByPhone(String phoneNo) {
-        if (phoneNo == null || phoneNo.isBlank()) {
-            return null;
-        }
-        for (Developer developer : developerStore.values()) {
-            if (developer.getPhoneNumber() != null && developer.getPhoneNumber().equals(phoneNo)) {
-                return developer;
-            }
-        }
-        return null;
+        return developerRepository.save(newDeveloper);
     }
 }

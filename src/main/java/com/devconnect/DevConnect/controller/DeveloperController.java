@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequestMapping("/api/v1/developers")
 @RestController
@@ -19,25 +20,39 @@ public class DeveloperController {
     }
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
+
+        if (allDevelopers == null || allDevelopers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(allDevelopers);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloper(@PathVariable Long id) {
-        Developer developer = developerService.getDeveloperById(id);
-        if (developer == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
+        Optional<Developer> developer = developerService.getDeveloperById(id);
+
+        if (developer.isEmpty()) {
+            return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(developer);
+
+        return ResponseEntity.ok(developer.get());
     }
 
     @GetMapping("/search")
-    public List<Developer> getDeveloperBySkill(
+    public ResponseEntity<List<Developer>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
-        return developerService.getDevelopersBySkill(skill);
+
+        List<Developer> developers = developerService.getDevelopersBySkill(skill);
+        if (developers == null || developers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(developers);
     }
 
     @PostMapping
