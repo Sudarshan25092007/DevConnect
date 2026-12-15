@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -8,43 +9,32 @@ import java.util.List;
 
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperPrimaryKey.class)
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "developer_id",
-            insertable = false)
+    @Column(name = "developer_id", insertable = false)
     private Long developerId;
 
-//    @EmbeddedId
-//    private DeveloperPrimaryKey developerPrimaryKey;
-
-    @Column(name = "developer_name",
-            nullable = false)
+    @Column(name = "developer_name", nullable = false)
     private String name;
 
-    @Column(name = "developer_email",
-            nullable = false,
-            unique = true)
+    @Column(name = "developer_email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "developer_phone_number",
-            nullable = false,
-            unique = true)
+    @Column(name = "developer_phone_number", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "bio",
-            nullable = false)
+    @Column(name = "bio", nullable = false)
     private String bio;
 
-    @ElementCollection(fetch =  FetchType.LAZY)
-    @CollectionTable(
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
             name = "developer_skills",
-            joinColumns = @JoinColumn(name = "id", referencedColumnName = "developer_id"),
-            foreignKey = @ForeignKey(name = "develepor_skills_developer_fk")
+            joinColumns = @JoinColumn(name = "developer_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
-    private List<String> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url")
     private String linkedInURL;
@@ -52,14 +42,22 @@ public class Developer {
     @Column(name = "github_url")
     private String gitHubURL;
 
-    @Column(name = "created_at",
-            nullable = false,
-            updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "update_at",
-            nullable = false)
+    @Column(name = "update_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<ProjectMember> projectsEnrolled = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Project> projectsOwned = new ArrayList<>();
+
+    @Column(name = "years_of_experience")
+    private Double yearsOfExperience;
 
     @PrePersist
     protected void onCreate() {
@@ -75,9 +73,8 @@ public class Developer {
         this.updatedAt = LocalDateTime.now();
     }
 
-
-
-    public Developer() {} // No arg constructor --> Required by Spring JPA
+    public Developer() {
+    }
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
@@ -126,15 +123,15 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skill> skills) {
         this.skills = skills != null ? new ArrayList<>(skills) : new ArrayList<>();
     }
 
-    public void addSkills(List<String> skills) {
+    public void addSkills(List<Skill> skills) {
         if (skills == null) {
             return;
         }
@@ -144,8 +141,8 @@ public class Developer {
         this.skills.addAll(skills);
     }
 
-    public void addSkill(String skill) {
-        if (skill == null || skill.isBlank()) {
+    public void addSkill(Skill skill) {
+        if (skill == null) {
             return;
         }
         if (this.skills == null) {
@@ -184,5 +181,33 @@ public class Developer {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<ProjectMember> getProjectsEnrolled() {
+        return projectsEnrolled;
+    }
+
+    public void setProjectsEnrolled(List<ProjectMember> projectsEnrolled) {
+        this.projectsEnrolled = projectsEnrolled;
+    }
+
+    public List<Project> getProjectsOwned() {
+        return projectsOwned;
+    }
+
+    public void setProjectsOwned(List<Project> projectsOwned) {
+        this.projectsOwned = projectsOwned;
+    }
+
+    public Double getYearsOfExperience() {
+        return yearsOfExperience;
+    }
+
+    public void setYearsOfExperience(Double yearsOfExperience) {
+        this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public int getActiveProjectCount() {
+        return projectsOwned != null ? projectsOwned.size() : 0;
     }
 }

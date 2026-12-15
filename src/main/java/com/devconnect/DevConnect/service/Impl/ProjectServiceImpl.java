@@ -1,6 +1,9 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.model.ProjectMember;
+import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.service.ProjectService;
 import org.springframework.stereotype.Service;
 
@@ -38,9 +41,10 @@ public class ProjectServiceImpl implements ProjectService {
             return matchingProjects;
         }
         for (Project project : projectStore.values()) {
-            if (project.getSkills() != null) {
-                for (String projectSkill : project.getSkills()) {
-                    if (projectSkill != null && projectSkill.equalsIgnoreCase(skill)) {
+            if (project.getTechStack() != null) {
+                for (Skill projectSkill : project.getTechStack()) {
+                    if (projectSkill != null && projectSkill.getName() != null
+                            && projectSkill.getName().equalsIgnoreCase(skill)) {
                         matchingProjects.add(project);
                         break;
                     }
@@ -57,8 +61,18 @@ public class ProjectServiceImpl implements ProjectService {
             return developerProjects;
         }
         for (Project project : projectStore.values()) {
-            boolean isOwner = Objects.equals(project.getOwnerId(), id);
-            boolean isMember = project.getMembers() != null && project.getMembers().contains(id);
+            Long ownerId = project.getOwner() != null ? project.getOwner().getDeveloperId() : null;
+            boolean isOwner = Objects.equals(ownerId, id);
+            boolean isMember = false;
+            if (project.getMembers() != null) {
+                for (ProjectMember member : project.getMembers()) {
+                    if (member != null && member.getDeveloper() != null
+                            && Objects.equals(member.getDeveloper().getDeveloperId(), id)) {
+                        isMember = true;
+                        break;
+                    }
+                }
+            }
             if (isOwner || isMember) {
                 developerProjects.add(project);
             }
@@ -71,10 +85,12 @@ public class ProjectServiceImpl implements ProjectService {
         if (project == null) {
             return null;
         }
+        Long incomingOwnerId = project.getOwner() != null ? project.getOwner().getDeveloperId() : null;
         for (Project existing : projectStore.values()) {
             boolean sameTitle = project.getProjectTitle() != null
                     && project.getProjectTitle().equalsIgnoreCase(existing.getProjectTitle());
-            boolean sameOwner = Objects.equals(project.getOwnerId(), existing.getOwnerId());
+            Long existingOwnerId = existing.getOwner() != null ? existing.getOwner().getDeveloperId() : null;
+            boolean sameOwner = Objects.equals(incomingOwnerId, existingOwnerId);
             if (sameTitle && sameOwner) {
                 return null;
             }
@@ -83,8 +99,8 @@ public class ProjectServiceImpl implements ProjectService {
         if (project.getCreatedAt() == null) {
             project.setCreatedAt(LocalDateTime.now());
         }
-        if (project.getSkills() == null) {
-            project.setSkills(new ArrayList<>());
+        if (project.getTechStack() == null) {
+            project.setTechStack(new ArrayList<>());
         }
         if (project.getMembers() == null) {
             project.setMembers(new ArrayList<>());
@@ -103,8 +119,8 @@ public class ProjectServiceImpl implements ProjectService {
         if (project.getCreatedAt() == null) {
             project.setCreatedAt(existing.getCreatedAt() != null ? existing.getCreatedAt() : LocalDateTime.now());
         }
-        if (project.getSkills() == null) {
-            project.setSkills(new ArrayList<>());
+        if (project.getTechStack() == null) {
+            project.setTechStack(new ArrayList<>());
         }
         if (project.getMembers() == null) {
             project.setMembers(new ArrayList<>());
@@ -138,33 +154,11 @@ public class ProjectServiceImpl implements ProjectService {
         if (updatedValues.containsKey("ownerId")) {
             Object val = updatedValues.get("ownerId");
             if (val instanceof Number number) {
-                existing.setOwnerId(number.longValue());
+                Developer owner = new Developer();
+                owner.setDeveloperId(number.longValue());
+                existing.setOwner(owner);
             } else if (val == null) {
-                existing.setOwnerId(null);
-            }
-        }
-        if (updatedValues.containsKey("skills")) {
-            Object val = updatedValues.get("skills");
-            if (val instanceof List<?> list) {
-                List<String> updatedSkills = new ArrayList<>();
-                for (Object item : list) {
-                    if (item != null) {
-                        updatedSkills.add(item.toString());
-                    }
-                }
-                existing.setSkills(updatedSkills);
-            }
-        }
-        if (updatedValues.containsKey("members")) {
-            Object val = updatedValues.get("members");
-            if (val instanceof List<?> list) {
-                List<Long> updatedMembers = new ArrayList<>();
-                for (Object item : list) {
-                    if (item instanceof Number number) {
-                        updatedMembers.add(number.longValue());
-                    }
-                }
-                existing.setMembers(updatedMembers);
+                existing.setOwner(null);
             }
         }
 

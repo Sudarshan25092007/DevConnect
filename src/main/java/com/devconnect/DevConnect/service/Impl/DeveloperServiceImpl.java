@@ -1,12 +1,14 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -23,11 +25,13 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Optional<Developer> getDeveloperById(Long developerId) {
-        if (developerId == null) {
-            return Optional.empty();
-        }
-        return developerRepository.findById(developerId);
+    public DeveloperResponseDTO getDeveloperById(Long developerId) {
+        Developer developer = developerRepository.findById(developerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Developer", "id", developerId
+                ));
+
+        return DeveloperResponseDTO.from(developer);
     }
 
     @Override
@@ -39,21 +43,26 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(Developer newDeveloper) {
-        if (newDeveloper == null) {
+    public DeveloperResponseDTO createDeveloper(CreateDeveloperRequestDTO createDeveloperRequestDTO) {
+        if (createDeveloperRequestDTO == null) {
             return null;
         }
-        if (developerRepository.existsByEmailOrPhoneNumber(newDeveloper.getEmail(),
-                newDeveloper.getPhoneNumber())) {
+        if (developerRepository.existsByEmailOrPhoneNumber(
+                createDeveloperRequestDTO.getEmail(),
+                createDeveloperRequestDTO.getPhoneNumber())) {
             return null;
         }
 
-        newDeveloper.addSkill("React");
-        newDeveloper.addSkill("Java");
-        newDeveloper.addSkill("JavaScript");
-        newDeveloper.addSkill("Python");
-        newDeveloper.addSkill("Numpy");
+        Developer newDeveloper = new Developer();
+        newDeveloper.setName(createDeveloperRequestDTO.getName());
+        newDeveloper.setEmail(createDeveloperRequestDTO.getEmail());
+        newDeveloper.setPhoneNumber(createDeveloperRequestDTO.getPhoneNumber());
+        newDeveloper.setBio(createDeveloperRequestDTO.getBio());
+        newDeveloper.setLinkedInURL(createDeveloperRequestDTO.getLinkedInUrl());
+        newDeveloper.setGitHubURL(createDeveloperRequestDTO.getGithubUrl());
+        newDeveloper.setYearsOfExperience(createDeveloperRequestDTO.getYearsOfExperience());
 
-        return developerRepository.save(newDeveloper);
+        Developer savedDeveloper = developerRepository.save(newDeveloper);
+        return DeveloperResponseDTO.from(savedDeveloper);
     }
 }

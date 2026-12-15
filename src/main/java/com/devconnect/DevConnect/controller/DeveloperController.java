@@ -1,13 +1,15 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RequestMapping("/api/v1/developers")
 @RestController
@@ -31,14 +33,9 @@ public class DeveloperController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long id) {
-        Optional<Developer> developer = developerService.getDeveloperById(id);
-
-        if (developer.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(developer.get());
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperById(@PathVariable Long id) {
+        DeveloperResponseDTO developer = developerService.getDeveloperById(id);
+        return ResponseEntity.ok(developer);
     }
 
     @GetMapping("/search")
@@ -56,11 +53,15 @@ public class DeveloperController {
     }
 
     @PostMapping
-    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
-        Developer newDeveloper = developerService.createDeveloper(developer);
-        if (newDeveloper == null) {
+    public ResponseEntity<DeveloperResponseDTO> createDeveloper(
+            @Valid @RequestBody CreateDeveloperRequestDTO createDeveloperRequestDTO) {
+
+        DeveloperResponseDTO response = developerService.createDeveloper(createDeveloperRequestDTO);
+
+        if (response == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

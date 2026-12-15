@@ -29,10 +29,12 @@ class ProjectControllerTest {
                 {
                   "projectTitle": "DevConnect API",
                   "description": "Backend service for developers",
-                  "skills": ["Java", "Spring Boot"],
-                  "ownerId": 1,
-                  "githubUrl": "https://github.com/example/devconnect",
-                  "members": [1, 2]
+                  "techStack": [
+                    { "name": "Java", "category": "Language" },
+                    { "name": "Spring Boot", "category": "Framework" }
+                  ],
+                  "owner": { "developerId": 1 },
+                  "githubUrl": "https://github.com/example/devconnect"
                 }
                 """;
 
@@ -42,9 +44,8 @@ class ProjectControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.projectId").value(1))
                 .andExpect(jsonPath("$.projectTitle").value("DevConnect API"))
-                .andExpect(jsonPath("$.skills[0]").value("Java"))
-                .andExpect(jsonPath("$.ownerId").value(1))
-                .andExpect(jsonPath("$.members[1]").value(2));
+                .andExpect(jsonPath("$.techStack[0].name").value("Java"))
+                .andExpect(jsonPath("$.owner.developerId").value(1));
 
         mockMvc.perform(get("/api/v1/projects"))
                 .andExpect(status().isOk())
@@ -65,8 +66,10 @@ class ProjectControllerTest {
                 {
                   "projectTitle": "DevConnect API",
                   "description": "Backend service",
-                  "skills": ["Java"],
-                  "ownerId": 1
+                  "techStack": [
+                    { "name": "Java", "category": "Language" }
+                  ],
+                  "owner": { "developerId": 1 }
                 }
                 """;
 
@@ -87,18 +90,21 @@ class ProjectControllerTest {
                 {
                   "projectTitle": "Spring Microservice",
                   "description": "Java microservice",
-                  "skills": ["Java", "Docker"],
-                  "ownerId": 1,
-                  "members": [2]
+                  "techStack": [
+                    { "name": "Java", "category": "Language" },
+                    { "name": "Docker", "category": "DevOps" }
+                  ],
+                  "owner": { "developerId": 1 }
                 }
                 """;
         String reactProject = """
                 {
                   "projectTitle": "Portfolio UI",
                   "description": "React frontend",
-                  "skills": ["React", "TypeScript"],
-                  "ownerId": 2,
-                  "members": [3]
+                  "techStack": [
+                    { "name": "React", "category": "Frontend" }
+                  ],
+                  "owner": { "developerId": 2 }
                 }
                 """;
 
@@ -119,16 +125,18 @@ class ProjectControllerTest {
 
         mockMvc.perform(get("/api/v1/projects/developers/2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(1));
 
         String putJson = """
                 {
                   "projectTitle": "Spring Cloud Service",
                   "description": "Updated microservice",
-                  "skills": ["Java", "PostgreSQL"],
-                  "ownerId": 1,
-                  "githubUrl": "https://github.com/example/spring-cloud",
-                  "members": [1, 2, 3]
+                  "techStack": [
+                    { "name": "Java", "category": "Language" },
+                    { "name": "PostgreSQL", "category": "Database" }
+                  ],
+                  "owner": { "developerId": 1 },
+                  "githubUrl": "https://github.com/example/spring-cloud"
                 }
                 """;
 
@@ -137,7 +145,7 @@ class ProjectControllerTest {
                         .content(putJson))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.projectTitle").value("Spring Cloud Service"))
-                .andExpect(jsonPath("$.skills[1]").value("PostgreSQL"));
+                .andExpect(jsonPath("$.techStack[1].name").value("PostgreSQL"));
 
         String patchJson = """
                 {

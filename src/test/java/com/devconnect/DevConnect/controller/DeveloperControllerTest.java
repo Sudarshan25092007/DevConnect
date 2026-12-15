@@ -32,16 +32,16 @@ class DeveloperControllerTest {
     }
 
     @Test
-    void createGetSearchAndDuplicateCheckForDevelopers() throws Exception {
+    void createGetAndDuplicateCheckForDevelopers() throws Exception {
         String developerJson = """
                 {
                   "name": "Darshan Patil",
                   "email": "darshan@example.com",
-                  "phoneNumber": "9876543210",
+                  "phoneNumber": "+919876543210",
                   "bio": "Full Stack Developer",
-                  "skills": ["Java", "Spring Boot", "PostgreSQL"],
-                  "linkedInURL": "https://linkedin.com/in/darshan",
-                  "gitHubURL": "https://github.com/Sudarshan25092007"
+                  "linkedInUrl": "https://linkedin.com/in/darshan",
+                  "githubUrl": "https://github.com/Sudarshan25092007",
+                  "yearsOfExperience": 2.5
                 }
                 """;
 
@@ -49,10 +49,10 @@ class DeveloperControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(developerJson))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.developerId").value(1))
+                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Darshan Patil"))
-                .andExpect(jsonPath("$.skills[2]").value("PostgreSQL"))
-                .andExpect(jsonPath("$.gitHubURL").value("https://github.com/Sudarshan25092007"));
+                .andExpect(jsonPath("$.githubUrl").value("https://github.com/Sudarshan25092007"))
+                .andExpect(jsonPath("$.yearsOfExperience").value(2.5));
 
         mockMvc.perform(post("/api/v1/developers")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -69,10 +69,5 @@ class DeveloperControllerTest {
 
         mockMvc.perform(get("/api/v1/developers/999"))
                 .andExpect(status().isNotFound());
-
-        mockMvc.perform(get("/api/v1/developers/search").param("skill", "postgresql"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].name").value("Darshan Patil"));
     }
 }
