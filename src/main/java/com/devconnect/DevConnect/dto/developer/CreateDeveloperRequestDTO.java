@@ -3,6 +3,8 @@ package com.devconnect.DevConnect.dto.developer;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.URL;
 
+import java.util.List;
+
 public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -37,8 +39,10 @@ public class CreateDeveloperRequestDTO {
     @Max(value = 60, message = "Years of experience cannot exceed 60")
     private Double yearsOfExperience;
 
-    public CreateDeveloperRequestDTO() {}
+    private List<String> skills;
 
+    public CreateDeveloperRequestDTO() {
+    }
 
     public String getName() {
         return name;
@@ -94,5 +98,13 @@ public class CreateDeveloperRequestDTO {
 
     public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<String> skills) {
+        this.skills = skills;
     }
 }
