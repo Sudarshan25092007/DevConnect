@@ -1,4 +1,4 @@
-﻿# DevConnect API — Postman & Live Endpoint Verification Responses
+# DevConnect API — Postman & Live Endpoint Verification Responses
 
 - **Base URL:** `http://localhost:8080`
 - **Database:** Supabase PostgreSQL (Session Pooler)
