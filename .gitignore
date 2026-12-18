@@ -37,3 +37,9 @@ build/
 application-local.properties
 .env
 .env.*
+
+### Local Tool / Workspace Artifacts ###
+.postman/
+postman/globals/
+.reticle/
+*.log

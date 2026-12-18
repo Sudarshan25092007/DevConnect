@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/projects/search?skill=java"
+method: GET
+queryParams:
+  skill: java
+order: 5000

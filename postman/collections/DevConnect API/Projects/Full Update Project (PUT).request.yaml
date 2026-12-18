@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/projects/{{projectId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "projectTitle": "DevConnect Core API",
+      "description": "Updated Spring Boot and PostgreSQL API",
+      "ownerId": {{developerId}},
+      "githubUrl": "https://github.com/Sudarshan25092007/DevConnect",
+      "techStack": ["Java", "PostgreSQL", "Docker"],
+      "members": [
+        { "developerId": {{memberDeveloperId}}, "role": "ADMIN" }
+      ]
+    }
+order: 7000

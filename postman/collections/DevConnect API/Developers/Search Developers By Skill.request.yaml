@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/developers/search?skill=postgresql"
+method: GET
+queryParams:
+  skill: postgresql
+order: 5000

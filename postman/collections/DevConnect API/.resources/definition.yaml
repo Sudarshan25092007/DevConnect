@@ -1,0 +1,7 @@
+$kind: collection
+description: End-to-end REST API collection for DevConnect (Group A) covering Health, Developer, and Project modules.
+variables:
+  baseUrl: http://localhost:8080
+  developerId: "1"
+  memberDeveloperId: "2"
+  projectId: "1"

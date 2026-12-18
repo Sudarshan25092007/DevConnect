@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/projects"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "projectTitle": "DevConnect Platform",
+      "description": "Developer collaboration and project matching backend",
+      "ownerId": {{developerId}},
+      "githubUrl": "https://github.com/Sudarshan25092007/DevConnect",
+      "techStack": ["Java", "Spring Boot", "PostgreSQL"],
+      "members": [
+        { "developerId": {{memberDeveloperId}}, "role": "CONTRIBUTOR" }
+      ]
+    }
+order: 1000

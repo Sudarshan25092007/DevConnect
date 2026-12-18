@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/developers/{{developerId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Darshan H J",
+      "email": "darshan.hj@devconnect.io",
+      "phoneNumber": "+919876543210",
+      "bio": "Senior Java Backend Developer",
+      "githubUrl": "https://github.com/Sudarshan25092007",
+      "yearsOfExperience": 3.0,
+      "skills": ["Java", "Kubernetes"]
+    }
+order: 6000

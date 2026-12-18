@@ -1,0 +1,10 @@
+name: Local DevConnect
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+  - key: developerId
+    value: '5'
+  - key: memberDeveloperId
+    value: '6'
+  - key: projectId
+    value: '1'
